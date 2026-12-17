@@ -1,104 +1,128 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Operator AI Checker</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#eef2f7;font-family:Arial;color:#172033}
-header{background:#12365b;color:white;padding:22px;text-align:center}
-header h2{margin:0 0 6px}
-main{max-width:650px;margin:20px auto;padding:15px}
-.operators{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}
-.operators span{background:white;padding:9px 12px;border-radius:20px;font-size:12px;font-weight:bold}
-#chat{background:white;border-radius:15px;padding:15px;height:380px;overflow:auto}
-.msg{padding:12px;margin:8px 0;border-radius:12px;font-size:14px;line-height:1.5;white-space:pre-wrap}
-.bot{background:#edf3f8}
-.user{background:#087e8b;color:white;text-align:right}
-form{display:flex;gap:8px;margin-top:12px}
-input{flex:1;min-width:0;padding:13px;border:1px solid #ccd5e0;border-radius:10px}
-button{background:#087e8b;color:white;border:0;border-radius:10px;padding:12px;cursor:pointer}
-.note{background:#fff4d9;padding:12px;border-radius:10px;font-size:12px;margin-top:12px}
-</style>
-</head>
-<body>
-<header>
-<h2>🤖 Operator AI Checker</h2>
-<p>Asisten pemeriksaan operator seluler</p>
-</header>
-<main>
-<div class="operators">
-<span>Telkomsel</span>
-<span>AXIS</span>
-<span>Indosat</span>
-<span>Smartfren</span>
-<span>by.U</span>
-</div>
-<div id="chat">
-<div class="msg bot">Halo! Selamat datang di Operator AI Checker.
 
-Silakan ketik:
-- Cek pulsa 0812xxxxxxxx
-- Cek kuota 0838xxxxxxxx
-- Cek VCR SERIALVOUCHER
-- Cek stok voucher AXIS</div>
-</div>
-<form id="form">
-<input id="pesan" placeholder="Ketik pesan..." required>
-<button type="submit">Kirim</button>
-</form>
-<div class="note">
-Versi demo. Data pulsa, kuota dan voucher aktual belum terhubung ke API resmi.
-Jangan masukkan PIN atau OTP.
-</div>
-</main>
 <script>
-const chat=document.getElementById("chat");
-const form=document.getElementById("form");
-const pesan=document.getElementById("pesan");
+const chat = document.getElementById("chat");
+const form = document.getElementById("form");
+const pesan = document.getElementById("pesan");
 
-function tambah(teks,kelas){
-const div=document.createElement("div");
-div.className="msg "+kelas;
-div.textContent=teks;
-chat.appendChild(div);
-chat.scrollTop=chat.scrollHeight;
+// KATALOG PAKET
+// Data di bawah adalah contoh. Ganti dengan data paket
+// dan harga resmi yang sudah kamu verifikasi.
+const katalog = {
+  "Telkomsel": [
+    {nama:"Paket Internet Contoh 1", kuota:"5 GB", masa:"30 hari", harga:"Isi harga"},
+    {nama:"Paket Internet Contoh 2", kuota:"10 GB", masa:"30 hari", harga:"Isi harga"}
+  ],
+  "AXIS": [
+    {nama:"Paket Bronet Contoh 1", kuota:"3 GB", masa:"30 hari", harga:"Isi harga"},
+    {nama:"Paket Bronet Contoh 2", kuota:"8 GB", masa:"30 hari", harga:"Isi harga"}
+  ],
+  "Indosat": [
+    {nama:"Paket Internet Contoh 1", kuota:"5 GB", masa:"30 hari", harga:"Isi harga"},
+    {nama:"Paket Internet Contoh 2", kuota:"10 GB", masa:"30 hari", harga:"Isi harga"}
+  ],
+  "Smartfren": [
+    {nama:"Paket Internet Contoh 1", kuota:"6 GB", masa:"30 hari", harga:"Isi harga"},
+    {nama:"Paket Internet Contoh 2", kuota:"12 GB", masa:"30 hari", harga:"Isi harga"}
+  ],
+  "by.U": [
+    {nama:"Paket Internet Contoh 1", kuota:"5 GB", masa:"30 hari", harga:"Isi harga"},
+    {nama:"Paket Internet Contoh 2", kuota:"10 GB", masa:"30 hari", harga:"Isi harga"}
+  ]
+};
+
+function tambah(teks, kelas) {
+  const div = document.createElement("div");
+  div.className = "msg " + kelas;
+  div.textContent = teks;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
 }
 
-function proses(teks){
-const t=teks.toLowerCase();
-let op="Belum diketahui";
+function deteksiOperator(nomor) {
+  const n = nomor.replace(/\D/g, "");
+  const p = n.startsWith("62") ? "0" + n.slice(2) : n;
 
-if(/0811|0812|0813|0821|0822|0823|0851|0852|0853/.test(t))op="Telkomsel";
-else if(/0831|0832|0833|0838/.test(t))op="AXIS";
-else if(/0814|0815|0816|0855|0856|0857|0858/.test(t))op="Indosat";
-else if(/088[1-9]/.test(t))op="Smartfren";
-else if(/08515[4-9]/.test(t))op="by.U";
+  if (/^08(11|12|13|21|22|23|51|52|53)/.test(p))
+    return "Telkomsel";
 
-if(/stok|persediaan/.test(t))
-return "Menu cek stok voucher.\nBelum ada database stok yang terhubung.";
+  if (/^08(31|32|33|38)/.test(p))
+    return "AXIS";
 
-if(/vcr|voucher|serial/.test(t))
-return "Menu cek VCR.\nPemeriksaan serial membutuhkan akses resmi penerbit voucher.";
+  if (/^08(14|15|16|55|56|57|58)/.test(p))
+    return "Indosat";
 
-if(/kuota|paket data|internet/.test(t))
-return "Permintaan cek kuota.\nOperator terdeteksi: "+op+"\nData aktual belum tersedia.";
+  if (/^088[1-9]/.test(p))
+    return "Smartfren";
 
-if(/pulsa|saldo/.test(t))
-return "Permintaan cek pulsa.\nOperator terdeteksi: "+op+"\nData aktual belum tersedia.";
+  if (/^08(17|18|19|59|77|78)/.test(p))
+    return "XL";
 
-return "Saya bisa membantu cek pulsa, kuota, VCR dan stok voucher.";
+  if (/^089[5-9]/.test(p))
+    return "Tri";
+
+  return "Belum diketahui";
 }
 
-form.addEventListener("submit",function(e){
-e.preventDefault();
-const teks=pesan.value.trim();
-if(!teks)return;
-tambah(teks,"user");
-pesan.value="";
-setTimeout(()=>tambah(proses(teks),"bot"),300);
+function proses(teks) {
+  const nomor = teks.match(/(?:\+?62|0)8\d{8,11}/);
+  const perintahPaket = /paket|kuota|internet|data/.test(teks.toLowerCase());
+
+  if (/stok|persediaan/.test(teks.toLowerCase()))
+    return "Menu cek stok voucher.\nDatabase stok belum terhubung.";
+
+  if (/vcr|voucher|serial/.test(teks.toLowerCase()))
+    return "Pemeriksaan serial voucher membutuhkan data resmi penerbit.";
+
+  if (/pulsa|saldo/.test(teks.toLowerCase()))
+    return "Pemeriksaan saldo pulsa aktual belum tersedia.";
+
+  if (!perintahPaket)
+    return "Ketik: Paket 0838xxxxxxxx untuk melihat katalog paket.";
+
+  if (!nomor)
+    return "Nomor HP belum ditemukan.\nContoh: Paket 083812345678";
+
+  const op = deteksiOperator(nomor[0]);
+
+  if (op === "Belum diketahui")
+    return "Maaf, prefix nomor belum dikenali.";
+
+  if (op === "XL" || op === "Tri")
+    return "Nomor terdeteksi sebagai " + op +
+      ". Katalog paket operator ini belum ditambahkan.";
+
+  if (op === "Telkomsel")
+    return "Nomor terdeteksi: Telkomsel.\nCatatan: prefix Telkomsel juga dapat digunakan by.U. Sistem belum bisa membedakan keduanya hanya dari nomor.";
+
+  const daftar = katalog[op];
+
+  if (!daftar || daftar.length === 0)
+    return "Katalog paket " + op + " belum tersedia.";
+
+  let hasil = "Operator terdeteksi: " + op +
+    "\n\nDAFTAR PAKET INTERNET:\n";
+
+  daftar.forEach((paket, i) => {
+    hasil += "\n" + (i + 1) + ". " + paket.nama +
+      "\nKuota: " + paket.kuota +
+      "\nMasa aktif: " + paket.masa +
+      "\nHarga: " + paket.harga + "\n";
+  });
+
+  hasil += "\nInformasi katalog contoh. Harga dan paket perlu diverifikasi.";
+  return hasil;
+}
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+  const teks = pesan.value.trim();
+  if (!teks) return;
+
+  tambah(teks, "user");
+  pesan.value = "";
+
+  setTimeout(function() {
+    tambah(proses(teks), "bot");
+  }, 300);
 });
 </script>
-</body>
-</html>
