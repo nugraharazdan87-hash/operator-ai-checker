@@ -22,9 +22,16 @@ header{
 header h2{margin:0 0 8px}
 header p{margin:0}
 main{
-  max-width:700px;
+  max-width:750px;
   margin:22px auto;
   padding:15px;
+}
+.card{
+  background:white;
+  border-radius:15px;
+  padding:16px;
+  margin-bottom:15px;
+  box-shadow:0 2px 8px #0000000a;
 }
 .operators{
   display:flex;
@@ -39,67 +46,72 @@ main{
   font-size:12px;
   font-weight:bold;
 }
-#chat{
-  background:white;
-  border-radius:15px;
-  padding:15px;
-  min-height:300px;
-  max-height:480px;
-  overflow:auto;
+label{
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin:12px 0 6px;
 }
-.msg{
+input,select{
+  width:100%;
   padding:12px;
-  margin:8px 0;
-  border-radius:12px;
-  font-size:14px;
-  line-height:1.6;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-}
-.bot{background:#edf3f8}
-.user{
-  background:#087e8b;
-  color:white;
-  text-align:right;
-}
-form{
-  display:flex;
-  gap:8px;
-  margin-top:12px;
-}
-input{
-  flex:1;
-  min-width:0;
-  padding:14px;
   border:1px solid #ccd5e0;
-  border-radius:10px;
-  font-size:15px;
+  border-radius:9px;
+  font-size:14px;
+  background:white;
 }
 button{
   background:#087e8b;
   color:white;
   border:0;
-  border-radius:10px;
-  padding:12px 18px;
+  border-radius:9px;
+  padding:12px 16px;
   cursor:pointer;
+  font-weight:bold;
 }
-button:hover{background:#066773}
-button:disabled{
-  opacity:.6;
-  cursor:not-allowed;
+button:disabled{opacity:.6}
+button.secondary{background:#12365b}
+button.light{background:#e7f1f4;color:#12365b}
+button.danger{background:#b83232}
+.full{width:100%;margin-top:12px}
+#status{
+  font-size:13px;
+  line-height:1.6;
+  white-space:pre-wrap;
+}
+.hidden{display:none}
+.package{
+  border:1px solid #dce3eb;
+  border-radius:12px;
+  padding:12px;
+  margin:12px 0;
+}
+.package h4{margin:0 0 8px}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
 }
 .note{
   background:#fff4d9;
-  padding:13px;
+  padding:12px;
   border-radius:10px;
   font-size:12px;
-  margin-top:12px;
   line-height:1.5;
+  margin-top:12px;
+}
+#hasil{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  line-height:1.7;
+  font-size:14px;
+  background:#f5f8fb;
+  border-radius:10px;
+  padding:14px;
 }
 @media(max-width:480px){
   main{margin:10px auto}
-  form{gap:6px}
-  button{padding:12px}
+  .grid{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -123,28 +135,85 @@ button:disabled{
 <span>by.U</span>
 </div>
 
-<div id="chat">
-<div class="msg bot">Halo! Selamat datang di Operator AI Checker.
-
-Masukkan nomor HP untuk mengetahui operator dan panduan pengecekan paket aktif.
-
-Contoh:
-083870589817
-
-Tekan tombol Cek Nomor untuk memulai.</div>
+<div class="card">
+<h3>📱 Cek Nomor HP</h3>
+<label>Masukkan nomor pelanggan</label>
+<input id="nomor" type="tel" placeholder="Contoh: 083870589817">
+<button id="cek" class="full">Cek Nomor</button>
+<p id="status"></p>
 </div>
 
-<form id="form">
-<input id="pesan" type="tel"
-placeholder="Masukkan nomor HP..."
-required>
-<button id="kirim" type="submit">Cek Nomor</button>
-</form>
+<div id="formData" class="card hidden">
+<h3>📋 Data Pelanggan</h3>
+<p id="operatorInfo"></p>
 
 <div class="note">
-Pengecekan operator berdasarkan awalan nomor (prefix), bukan verifikasi jaringan aktif.
-Informasi kuota harus diperiksa melalui aplikasi resmi operator.
-Jangan masukkan PIN atau OTP.
+Isi berdasarkan informasi yang diperoleh dari pelanggan atau aplikasi resmi operator. Website tidak mengambil data ini secara otomatis.
+</div>
+
+<div class="grid">
+<div>
+<label>Status jaringan</label>
+<select id="jaringan">
+<option value="Belum tersedia">Belum tersedia</option>
+<option>2G</option>
+<option>3G</option>
+<option>4G</option>
+<option>5G</option>
+</select>
+</div>
+<div>
+<label>VoLTE</label>
+<select id="volte">
+<option>Belum tersedia</option>
+<option>Aktif</option>
+<option>Tidak aktif</option>
+</select>
+</div>
+<div>
+<label>Verified</label>
+<select id="verified">
+<option>Belum tersedia</option>
+<option>Sudah</option>
+<option>Belum</option>
+</select>
+</div>
+<div>
+<label>Umur kartu</label>
+<input id="umur" placeholder="Contoh: 0 Tahun 10 Bulan">
+</div>
+<div>
+<label>Tanggal aktif</label>
+<input id="aktif" type="date">
+</div>
+<div>
+<label>Tanggal tenggang</label>
+<input id="tenggang" type="date">
+</div>
+</div>
+
+<hr>
+
+<h3>📦 Paket Internet</h3>
+<div id="daftarPaket"></div>
+
+<button type="button" id="tambahPaket" class="light full">
++ Tambah Paket
+</button>
+
+<button type="button" id="buatLaporan" class="full">
+Buat Laporan
+</button>
+</div>
+
+<div id="hasilCard" class="card hidden">
+<h3>📄 Hasil Pengecekan</h3>
+<div id="hasil"></div>
+<button id="salin" class="full">Salin Laporan</button>
+</div>
+
+<div class="note">
+Perlindungan data: jangan masukkan PIN, OTP, atau kata sandi pelanggan. Laporan ini berdasarkan data yang diinput secara manual.
 </div>
 
 </main>
@@ -152,139 +221,257 @@ Jangan masukkan PIN atau OTP.
 <script>
 const API_URL = "https://operator-ai-api.indexrprojeck.workers.dev/";
 
-const chat = document.getElementById("chat");
-const form = document.getElementById("form");
-const pesan = document.getElementById("pesan");
-const tombol = document.getElementById("kirim");
+const nomorInput = document.getElementById("nomor");
+const tombolCek = document.getElementById("cek");
+const statusEl = document.getElementById("status");
+const formData = document.getElementById("formData");
+const daftarPaket = document.getElementById("daftarPaket");
 
-function tambah(teks, kelas) {
-  const div = document.createElement("div");
-  div.className = "msg " + kelas;
-  div.textContent = teks;
-  chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
-}
+let nomorTerdeteksi = "";
+let operatorTerdeteksi = "";
 
-function ambilNomor(teks) {
-  let nomor = teks.replace(/\D/g, "");
+function normalisasiNomor(teks){
+  let nomor = teks.replace(/\D/g,"");
 
-  if (nomor.startsWith("62")) {
+  if(nomor.startsWith("62")){
     nomor = "0" + nomor.slice(2);
-  } else if (nomor.startsWith("8")) {
+  }else if(nomor.startsWith("8")){
     nomor = "0" + nomor;
   }
 
-  if (!/^08[0-9]{8,11}$/.test(nomor)) {
+  if(!/^08[0-9]{8,11}$/.test(nomor)){
     return "";
   }
 
   return nomor;
 }
 
-async function cekOperator(nomor) {
-  const url = API_URL + "?nomor=" + encodeURIComponent(nomor);
-
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error("API tidak dapat diakses.");
-  }
-
-  return await response.json();
+function formatNomor62(nomor){
+  return "62" + nomor.slice(1);
 }
 
-async function proses(teks) {
-  const nomor = ambilNomor(teks);
+async function cekNomor(){
+  const nomor = normalisasiNomor(nomorInput.value);
 
-  if (!nomor) {
-    return "Format nomor tidak benar.\n\nContoh nomor:\n083870589817";
+  formData.classList.add("hidden");
+  document.getElementById("hasilCard").classList.add("hidden");
+
+  if(!nomor){
+    statusEl.textContent = "Format nomor tidak benar. Contoh: 083870589817";
+    return;
   }
 
-  try {
-    tombol.disabled = true;
-    tombol.textContent = "Memeriksa...";
+  tombolCek.disabled = true;
+  tombolCek.textContent = "Memeriksa...";
+  statusEl.textContent = "Sedang menghubungi server...";
 
-    const hasil = await cekOperator(nomor);
+  try{
+    const response = await fetch(
+      API_URL + "?nomor=" + encodeURIComponent(nomor)
+    );
 
-    if (!hasil.sukses) {
-      return "Nomor tidak valid. Silakan periksa kembali.";
+    if(!response.ok){
+      throw new Error("API tidak dapat diakses.");
     }
 
-    const operator = hasil.operator;
+    const data = await response.json();
 
-    const panduan = {
-      "Telkomsel":
-        "1. Buka aplikasi MyTelkomsel.\n" +
-        "2. Login menggunakan nomor pelanggan.\n" +
-        "3. Pilih bagian kuota atau paket aktif.\n" +
-        "4. Periksa sisa kuota dan masa berlaku.",
-
-      "AXIS":
-        "1. Buka aplikasi AXISNET.\n" +
-        "2. Login menggunakan nomor AXIS.\n" +
-        "3. Buka halaman utama atau detail paket.\n" +
-        "4. Periksa sisa kuota dan masa berlaku.",
-
-      "Indosat":
-        "1. Buka aplikasi myIM3.\n" +
-        "2. Login menggunakan nomor pelanggan.\n" +
-        "3. Periksa informasi paket aktif dan kuota.",
-
-      "Smartfren":
-        "1. Buka aplikasi MySmartfren.\n" +
-        "2. Login menggunakan nomor pelanggan.\n" +
-        "3. Periksa informasi paket dan kuota.",
-
-      "XL":
-        "1. Buka aplikasi myXL.\n" +
-        "2. Login menggunakan nomor pelanggan.\n" +
-        "3. Periksa informasi paket aktif dan kuota.",
-
-      "Tri":
-        "1. Buka aplikasi Bima+.\n" +
-        "2. Login menggunakan nomor pelanggan.\n" +
-        "3. Periksa informasi paket dan sisa kuota."
-    };
-
-    if (!panduan[operator]) {
-      return "Operator tidak dikenali atau belum tersedia.";
+    if(!data.sukses){
+      statusEl.textContent = "Nomor tidak valid.";
+      return;
     }
 
-    return "HASIL PENGECEKAN NOMOR\n\n" +
-      "Nomor HP: " + hasil.nomor +
-      "\nOperator: " + operator +
-      "\n\nPANDUAN CEK PAKET AKTIF:\n\n" +
-      panduan[operator] +
-      "\n\nCATATAN:\n" +
-      "Website berhasil mendeteksi operator berdasarkan prefix. " +
-      "Sisa kuota dan paket aktif belum dibaca secara otomatis.";
+    if(
+      !data.operator ||
+      data.operator === "Operator tidak dikenali" ||
+      data.operator === "Format nomor tidak valid"
+    ){
+      statusEl.textContent = "Operator tidak dikenali.";
+      return;
+    }
 
-  } catch (error) {
+    nomorTerdeteksi = data.nomor || nomor;
+    operatorTerdeteksi = data.operator;
+
+    document.getElementById("operatorInfo").textContent =
+      "Nomor: " + formatNomor62(nomorTerdeteksi) +
+      " | Operator: " + operatorTerdeteksi;
+
+    statusEl.textContent =
+      "Berhasil mendeteksi operator: " + operatorTerdeteksi;
+
+    formData.classList.remove("hidden");
+
+    daftarPaket.innerHTML = "";
+    tambahBarisPaket();
+
+  }catch(error){
     console.error(error);
-    return "Gagal terhubung ke API.\nPeriksa koneksi internet atau alamat API.";
-  } finally {
-    tombol.disabled = false;
-    tombol.textContent = "Cek Nomor";
+    statusEl.textContent =
+      "Gagal terhubung ke API. Periksa koneksi atau alamat API.";
+  }finally{
+    tombolCek.disabled = false;
+    tombolCek.textContent = "Cek Nomor";
   }
 }
 
-form.addEventListener("submit", async function(e) {
-  e.preventDefault();
+function tambahBarisPaket(){
+  const kotak = document.createElement("div");
+  kotak.className = "package";
 
-  const teks = pesan.value.trim();
+  kotak.innerHTML = `
+    <h4>📦 Paket Internet</h4>
 
-  if (!teks) return;
+    <label>Nama paket</label>
+    <input class="namaPaket" placeholder="Contoh: AIGO Mini 7GB 2hr">
 
-  tambah(teks, "user");
-  pesan.value = "";
+    <div class="grid">
+      <div>
+        <label>Tanggal kedaluwarsa</label>
+        <input class="expPaket" type="date">
+      </div>
+      <div>
+        <label>Jenis kuota</label>
+        <input class="jenisKuota" placeholder="Contoh: Kuota Utama">
+      </div>
+      <div>
+        <label>Total kuota (GB)</label>
+        <input class="totalKuota" type="number" min="0" step="0.01" placeholder="7">
+      </div>
+      <div>
+        <label>Sisa kuota (GB)</label>
+        <input class="sisaKuota" type="number" min="0" step="0.01" placeholder="6.99">
+      </div>
+    </div>
 
-  tambah("Sedang memeriksa nomor...", "bot");
+    <button type="button" class="danger hapusPaket full">
+      Hapus Paket Ini
+    </button>
+  `;
 
-  const pesanBot = chat.lastElementChild;
-  const hasil = await proses(teks);
+  kotak.querySelector(".hapusPaket").addEventListener("click",function(){
+    kotak.remove();
+  });
 
-  pesanBot.textContent = hasil;
-  chat.scrollTop = chat.scrollHeight;
+  daftarPaket.appendChild(kotak);
+}
+
+function formatTanggal(tanggal){
+  if(!tanggal) return "-";
+
+  const bagian = tanggal.split("-");
+  if(bagian.length !== 3) return tanggal;
+
+  return bagian[2] + "-" + bagian[1] + "-" + bagian[0];
+}
+
+function buatLaporan(){
+  if(!nomorTerdeteksi || !operatorTerdeteksi){
+    alert("Silakan cek nomor terlebih dahulu.");
+    return;
+  }
+
+  const paket = [...document.querySelectorAll(".package")];
+  let totalSisa = 0;
+  let laporanPaket = [];
+
+  for(let i=0;i<paket.length;i++){
+    const el = paket[i];
+
+    const nama = el.querySelector(".namaPaket").value.trim();
+    const exp = el.querySelector(".expPaket").value;
+    const jenis = el.querySelector(".jenisKuota").value.trim() || "Kuota Utama";
+    const total = Number(el.querySelector(".totalKuota").value);
+    const sisa = Number(el.querySelector(".sisaKuota").value);
+
+    if(!nama && !el.querySelector(".totalKuota").value &&
+       !el.querySelector(".sisaKuota").value){
+      continue;
+    }
+
+    if(!nama || !el.querySelector(".totalKuota").value ||
+       !el.querySelector(".sisaKuota").value){
+      alert("Lengkapi nama paket, total kuota, dan sisa kuota.");
+      return;
+    }
+
+    if(total <= 0 || sisa < 0 || sisa > total){
+      alert("Periksa kembali total dan sisa kuota paket " + nama);
+      return;
+    }
+
+    totalSisa += sisa;
+
+    const persen = Math.round((sisa / total) * 100);
+    const penuh = Math.round(persen / 10);
+    const bar = "🟩".repeat(penuh) + "⬜".repeat(10-penuh);
+
+    laporanPaket.push(
+      "📦 " + nama +
+      "\n   📅 Exp: " + formatTanggal(exp) +
+      "\n   ├ 🌐 " + jenis + ": " +
+      sisa + " GB / " + total + " GB" +
+      "\n   └ [" + bar + " " + persen + "%]"
+    );
+  }
+
+  if(laporanPaket.length === 0){
+    alert("Masukkan minimal satu paket internet.");
+    return;
+  }
+
+  const nomor62 = formatNomor62(nomorTerdeteksi);
+
+  const laporan =
+    "📒 Nomor    : " + nomor62 +
+    "\n🆔 Operator : " + operatorTerdeteksi +
+    "\n📶 Status   : " + document.getElementById("jaringan").value +
+    "\n📡 VoLTE    : " + document.getElementById("volte").value +
+    "\n📜 Verified : " + document.getElementById("verified").value +
+    "\n⏳ Umur     : " + (document.getElementById("umur").value || "Belum tersedia") +
+    "\n📅 Aktif    : " + formatTanggal(document.getElementById("aktif").value) +
+    "\n⏳ Tenggang : " + formatTanggal(document.getElementById("tenggang").value) +
+    "\n═══════════════════════" +
+    "\n🧮 Total Sisa Data: " + totalSisa.toFixed(2) + " GB" +
+    "\n\n" + laporanPaket.join("\n\n") +
+    "\n\n📝 Sumber data: Input manual.";
+
+  document.getElementById("hasil").textContent = laporan;
+  document.getElementById("hasilCard").classList.remove("hidden");
+
+  document.getElementById("hasilCard").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+tombolCek.addEventListener("click",cekNomor);
+
+nomorInput.addEventListener("keydown",function(e){
+  if(e.key === "Enter"){
+    e.preventDefault();
+    cekNomor();
+  }
+});
+
+document.getElementById("tambahPaket").addEventListener(
+  "click",tambahBarisPaket
+);
+
+document.getElementById("buatLaporan").addEventListener(
+  "click",buatLaporan
+);
+
+document.getElementById("salin").addEventListener("click",async function(){
+  const teks = document.getElementById("hasil").textContent;
+
+  try{
+    await navigator.clipboard.writeText(teks);
+    this.textContent = "Berhasil Disalin!";
+    setTimeout(()=>this.textContent="Salin Laporan",1800);
+  }catch(error){
+    alert("Gagal menyalin. Silakan salin teks laporan secara manual.");
+  }
 });
 </script>
 
