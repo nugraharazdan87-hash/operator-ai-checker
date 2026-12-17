@@ -185,8 +185,69 @@ async function cekOperator(nomor) {
 }
 
 
+
 async function proses(teks) {
   const nomor = ambilNomor(teks);
+
+  if (!nomor) {
+    return "Masukkan nomor HP yang benar.";
+  }
+
+  try {
+    tombol.disabled = true;
+    tombol.textContent = "Memeriksa...";
+
+    const hasil = await cekOperator(nomor);
+
+    if (!hasil.sukses) {
+      return "Nomor tidak valid.";
+    }
+
+    const operator = hasil.operator;
+
+    const panduan = {
+      "AXIS":
+        "1. Buka aplikasi AXISNET.\n" +
+        "2. Login menggunakan nomor AXIS.\n" +
+        "3. Buka halaman utama atau detail paket.\n" +
+        "4. Lihat sisa kuota dan masa berlaku.\n\n" +
+        "Alternatif: coba dial *808#.",
+
+      "Telkomsel":
+        "Buka MyTelkomsel dan lihat bagian kuota. Alternatif: coba *363#.",
+
+      "Indosat":
+        "Buka aplikasi myIM3 dan lihat informasi paket aktif.",
+
+      "Smartfren":
+        "Buka aplikasi MySmartfren dan lihat informasi kuota.",
+
+      "XL":
+        "Buka aplikasi myXL dan lihat informasi paket.",
+
+      "Tri":
+        "Buka aplikasi Bima+ dan lihat informasi kuota."
+    };
+
+    if (!panduan[operator]) {
+      return "Operator tidak dikenali.";
+    }
+
+    return "HASIL PENGECEKAN NOMOR\n\n" +
+      "Nomor HP: " + hasil.nomor +
+      "\nOperator: " + operator +
+      "\n\nPANDUAN CEK PAKET AKTIF:\n\n" +
+      panduan[operator] +
+      "\n\nCatatan: Website belum membaca kuota secara otomatis. Ikuti panduan resmi operator.";
+
+  } catch (error) {
+    return "Gagal terhubung ke API.";
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = "Cek Nomor";
+  }
+}
+
 
   if (!nomor) {
     return "Masukkan nomor HP yang benar.\nContoh: Cek paket 083812345678";
