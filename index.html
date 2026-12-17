@@ -126,11 +126,10 @@ button:disabled{
 <div id="chat">
 <div class="msg bot">Halo! Selamat datang di Operator AI Checker.
 
-Silakan masukkan nomor HP untuk mengetahui operatornya.
+Masukkan nomor HP untuk mengetahui operator dan panduan pengecekan paket aktif.
 
 Contoh:
-081234567890
-6281234567890
+083870589817
 
 Tekan tombol Cek Nomor untuk memulai.</div>
 </div>
@@ -143,13 +142,12 @@ required>
 </form>
 
 <div class="note">
-Pengecekan menggunakan API Operator AI Checker.
-Hasil berdasarkan awalan nomor (prefix), bukan verifikasi jaringan aktif. Nomor by.U juga dapat menggunakan prefix Telkomsel.
+Pengecekan operator berdasarkan awalan nomor (prefix), bukan verifikasi jaringan aktif.
+Informasi kuota harus diperiksa melalui aplikasi resmi operator.
 Jangan masukkan PIN atau OTP.
 </div>
 
 </main>
-
 
 <script>
 const API_URL = "https://operator-ai-api.indexrprojeck.workers.dev/";
@@ -168,16 +166,28 @@ function tambah(teks, kelas) {
 }
 
 function ambilNomor(teks) {
-  const cocok = teks.match(/(?:\+?62|0)8[0-9\s-]{8,15}/);
-  return cocok ? cocok[0].replace(/[\s-]/g, "") : "";
+  let nomor = teks.replace(/\D/g, "");
+
+  if (nomor.startsWith("62")) {
+    nomor = "0" + nomor.slice(2);
+  } else if (nomor.startsWith("8")) {
+    nomor = "0" + nomor;
+  }
+
+  if (!/^08[0-9]{8,11}$/.test(nomor)) {
+    return "";
+  }
+
+  return nomor;
 }
 
 async function cekOperator(nomor) {
   const url = API_URL + "?nomor=" + encodeURIComponent(nomor);
+
   const response = await fetch(url);
 
   if (!response.ok) {
-    throw new Error("Server API mengalami gangguan.");
+    throw new Error("API tidak dapat diakses.");
   }
 
   return await response.json();
@@ -187,7 +197,7 @@ async function proses(teks) {
   const nomor = ambilNomor(teks);
 
   if (!nomor) {
-    return "Masukkan nomor HP yang benar.\nContoh: 083812345678";
+    return "Format nomor tidak benar.\n\nContoh nomor:\n083870589817";
   }
 
   try {
@@ -206,35 +216,34 @@ async function proses(teks) {
       "Telkomsel":
         "1. Buka aplikasi MyTelkomsel.\n" +
         "2. Login menggunakan nomor pelanggan.\n" +
-        "3. Lihat bagian kuota atau paket aktif.\n\n" +
-        "Alternatif: coba dial *363#.",
+        "3. Pilih bagian kuota atau paket aktif.\n" +
+        "4. Periksa sisa kuota dan masa berlaku.",
 
       "AXIS":
         "1. Buka aplikasi AXISNET.\n" +
         "2. Login menggunakan nomor AXIS.\n" +
         "3. Buka halaman utama atau detail paket.\n" +
-        "4. Lihat sisa kuota dan masa berlaku.\n\n" +
-        "Alternatif: coba dial *808#.",
+        "4. Periksa sisa kuota dan masa berlaku.",
 
       "Indosat":
         "1. Buka aplikasi myIM3.\n" +
         "2. Login menggunakan nomor pelanggan.\n" +
-        "3. Lihat bagian paket aktif dan sisa kuota.",
+        "3. Periksa informasi paket aktif dan kuota.",
 
       "Smartfren":
         "1. Buka aplikasi MySmartfren.\n" +
         "2. Login menggunakan nomor pelanggan.\n" +
-        "3. Lihat informasi paket dan kuota.",
+        "3. Periksa informasi paket dan kuota.",
 
       "XL":
         "1. Buka aplikasi myXL.\n" +
         "2. Login menggunakan nomor pelanggan.\n" +
-        "3. Lihat informasi paket aktif dan kuota.",
+        "3. Periksa informasi paket aktif dan kuota.",
 
       "Tri":
         "1. Buka aplikasi Bima+.\n" +
         "2. Login menggunakan nomor pelanggan.\n" +
-        "3. Lihat informasi paket dan sisa kuota."
+        "3. Periksa informasi paket dan sisa kuota."
     };
 
     if (!panduan[operator]) {
@@ -247,96 +256,17 @@ async function proses(teks) {
       "\n\nPANDUAN CEK PAKET AKTIF:\n\n" +
       panduan[operator] +
       "\n\nCATATAN:\n" +
-      "Website belum membaca kuota secara otomatis. " +
-      "Pengecekan kuota dilakukan melalui aplikasi resmi operator.";
+      "Website berhasil mendeteksi operator berdasarkan prefix. " +
+      "Sisa kuota dan paket aktif belum dibaca secara otomatis.";
 
   } catch (error) {
-    return "Gagal terhubung ke API.\nPeriksa koneksi internet dan coba lagi.";
+    console.error(error);
+    return "Gagal terhubung ke API.\nPeriksa koneksi internet atau alamat API.";
   } finally {
     tombol.disabled = false;
     tombol.textContent = "Cek Nomor";
   }
 }
-
-form.addEventListener("submit", async function(e) {
-  e.preventDefault();
-
-  const teks = pesan.value.trim();
-  if (!teks) return;
-
-  tambah(teks, "user");
-  pesan.value = "";
-
-  tambah("Sedang memeriksa nomor...", "bot");
-
-  const pesanBot = chat.lastElementChild;
-  const hasil = await proses(teks);
-
-  pesanBot.textContent = hasil;
-  chat.scrollTop = chat.scrollHeight;
-});
-</script>
-
-      return "Operator tidak dikenali.";
-    }
-
-    return "HASIL PENGECEKAN NOMOR\n\n" +
-      "Nomor HP: " + hasil.nomor +
-      "\nOperator: " + operator +
-      "\n\nPANDUAN CEK PAKET AKTIF:\n\n" +
-      panduan[operator] +
-      "\n\nCatatan: Website belum membaca kuota secara otomatis. Ikuti panduan resmi operator.";
-
-  } catch (error) {
-    return "Gagal terhubung ke API.";
-  } finally {
-    tombol.disabled = false;
-    tombol.textContent = "Cek Nomor";
-  }
-}
-
-
-  if (!nomor) {
-    return "Masukkan nomor HP yang benar.\nContoh: Cek paket 083812345678";
-  }
-
-  try {
-    tombol.disabled = true;
-    tombol.textContent = "Memeriksa...";
-
-    const hasil = await cekOperator(nomor);
-
-    if (!hasil.sukses) {
-      return "Nomor tidak valid. Silakan periksa kembali.";
-    }
-
-    const operator = hasil.operator;
-
-    if (
-      operator === "Operator tidak dikenali" ||
-      operator === "Format nomor tidak valid"
-    ) {
-      return "Maaf, operator tidak dikenali atau format nomor tidak valid.";
-    }
-
-    let jawaban =
-      "HASIL PENGECEKAN NOMOR\n\n" +
-      "Nomor HP: " + hasil.nomor +
-      "\nOperator: " + operator;
-
-    jawaban += "\n\nPANDUAN CEK PAKET AKTIF:\n\n";
-
-    const panduan = {
-      "Telkomsel":
-        "Buka MyTelkomsel atau coba *363# / *888# untuk melihat informasi kuota.",
-
-      "AXIS":
-        "Buka AXISNET atau coba *808# untuk melihat informasi kuota.",
-
-      "Indosat":
-        "Buka aplikasi myIM3 untuk melihat paket aktif dan sisa kuota.",
-
-      "Smartf
 
 form.addEventListener("submit", async function(e) {
   e.preventDefault();
