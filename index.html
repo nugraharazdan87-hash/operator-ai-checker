@@ -248,13 +248,11 @@ function tampilPaket(operator){
   const daftar=katalog[operator];
 
   if(!daftar || daftar.length===0){
-    return "Operator terdeteksi: "+operator+
-    "\n\nKatalog paket "+operator+
-    " belum diisi.\n\nSilakan tambahkan data paket dan harga yang sudah diverifikasi ke database website.";
+    return "\n\nKatalog paket "+operator+
+    " belum tersedia.\n\nSilakan tambahkan data paket dan harga yang sudah diverifikasi.";
   }
 
-  let hasil="OPERATOR: "+operator+
-  "\n\nDAFTAR PAKET INTERNET:\n";
+  let hasil="\n\nDAFTAR PAKET INTERNET:\n";
 
   daftar.forEach((p,i)=>{
     hasil+="\n"+(i+1)+". "+p.nama+
