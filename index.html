@@ -84,6 +84,10 @@ button{
   cursor:pointer;
 }
 button:hover{background:#066773}
+button:disabled{
+  opacity:.6;
+  cursor:not-allowed;
+}
 .note{
   background:#fff4d9;
   padding:13px;
@@ -122,237 +126,120 @@ button:hover{background:#066773}
 <div id="chat">
 <div class="msg bot">Halo! Selamat datang di Operator AI Checker.
 
-Silakan ketik:
-- Cek operator 081234567890
-- Paket 083812345678
-- Cek paket 085612345678
-- Cek stok voucher AXIS
+Silakan masukkan nomor HP untuk mengetahui operatornya.
 
-Masukkan nomor HP untuk melihat katalog paket internet berdasarkan operator.</div>
+Contoh:
+081234567890
+6281234567890
+
+Tekan tombol Cek Nomor untuk memulai.</div>
 </div>
 
 <form id="form">
-<input id="pesan" placeholder="Masukkan nomor atau ketik pesan..." required>
-<button type="submit">Kirim</button>
+<input id="pesan" type="tel"
+placeholder="Masukkan nomor HP..."
+required>
+<button id="kirim" type="submit">Cek Nomor</button>
 </form>
 
 <div class="note">
-Versi katalog lokal tanpa API. Informasi paket dan harga harus diisi serta diverifikasi terlebih dahulu. Website ini tidak memeriksa sisa kuota atau paket aktif pelanggan.
+Pengecekan menggunakan API Operator AI Checker.
+Hasil berdasarkan awalan nomor (prefix), bukan verifikasi jaringan aktif. Nomor by.U juga dapat menggunakan prefix Telkomsel.
 Jangan masukkan PIN atau OTP.
 </div>
 
 </main>
 
 <script>
-const chat=document.getElementById("chat");
-const form=document.getElementById("form");
-const pesan=document.getElementById("pesan");
+const API_URL =
+"https://operator-ai-api.indexrprojeck.workers.dev/";
 
-// ==================================
-// DATABASE KATALOG PAKET INTERNET
-// Isi dengan paket dan harga resmi
-// yang sudah kamu verifikasi.
-// ==================================
+const chat = document.getElementById("chat");
+const form = document.getElementById("form");
+const pesan = document.getElementById("pesan");
+const tombol = document.getElementById("kirim");
 
-const katalog={
-
-"Telkomsel":[
-  // Contoh format:
-  // {nama:"Nama paket",kuota:"5 GB",masa:"30 hari",harga:"Rp25.000"}
-],
-
-
-"AXIS":[
-  {nama:"Bronet Lokal",kuota:"10 GB",masa:"1 hari",harga:"Rp10.000"},
-  {nama:"Bronet Lokal",kuota:"7 GB",masa:"2 hari",harga:"Rp12.000"},
-  {nama:"Bronet Lokal",kuota:"7 GB",masa:"3 hari",harga:"Rp14.000"},
-  {nama:"Bronet Lokal",kuota:"7 GB",masa:"5 hari",harga:"Rp16.000"},
-  {nama:"Bronet Lokal",kuota:"7,5 GB",masa:"7 hari",harga:"Rp21.000"},
-  {nama:"Bronet Lokal",kuota:"7 GB",masa:"14 hari",harga:"Rp26.000"},
-  {nama:"Bronet Lokal",kuota:"7 GB",masa:"28 hari",harga:"Rp37.000"},
-  {nama:"Bronet Lokal",kuota:"10 GB",masa:"28 hari",harga:"Rp45.000"},
-  {nama:"Bronet Lokal",kuota:"15 GB",masa:"28 hari",harga:"Rp50.000"},
-  {nama:"Bronet Rollover",kuota:"12 GB",masa:"30 hari",harga:"Rp50.000"},
-  {nama:"Bronet Rollover",kuota:"33 GB",masa:"30 hari",harga:"Rp80.000"},
-  {nama:"Bronet Rollover",kuota:"55 GB",masa:"30 hari",harga:"Rp100.000"},
-  {nama:"Bronet Rollover",kuota:"120 GB",masa:"30 hari",harga:"Rp150.000"},
-  {nama:"Bronet Rollover",kuota:"250 GB",masa:"30 hari",harga:"Rp225.000"}
-],
-
-"Indosat":[
-],
-
-"Smartfren":[
-],
-
-"XL":[
-],
-
-"Tri":[
-]
-
-};
-
-// ==================================
-// MENAMPILKAN PESAN CHAT
-// ==================================
-
-function tambah(teks,kelas){
-  const div=document.createElement("div");
-  div.className="msg "+kelas;
-  div.textContent=teks;
+function tambah(teks, kelas) {
+  const div = document.createElement("div");
+  div.className = "msg " + kelas;
+  div.textContent = teks;
   chat.appendChild(div);
-  chat.scrollTop=chat.scrollHeight;
+  chat.scrollTop = chat.scrollHeight;
 }
 
-// ==================================
-// DETEKSI OPERATOR DARI PREFIX
-// ==================================
-
-function deteksiOperator(nomor){
-
-  let n=nomor.replace(/\D/g,"");
-
-  if(n.startsWith("62")){
-    n="0"+n.slice(2);
-  }
-
-  if(!n.startsWith("08")){
-    return "Belum diketahui";
-  }
-
-  // Telkomsel
-  if(/^08(11|12|13|21|22|23|51|52|53)/.test(n)){
-    return "Telkomsel";
-  }
-
-  // Indosat
-  if(/^08(14|15|16|55|56|57|58)/.test(n)){
-    return "Indosat";
-  }
-
-  // AXIS
-  if(/^08(31|32|33|38)/.test(n)){
-    return "AXIS";
-  }
-
-  // Smartfren
-  if(/^088[1-9]/.test(n)){
-    return "Smartfren";
-  }
-
-  // XL
-  if(/^08(17|18|19|59|77|78)/.test(n)){
-    return "XL";
-  }
-
-  // Tri
-  if(/^089[5-9]/.test(n)){
-    return "Tri";
-  }
-
-  return "Belum diketahui";
+function ambilNomor(teks) {
+  const cocok = teks.match(/(?:\+?62|0)8[0-9\s-]{8,15}/);
+  return cocok ? cocok[0].replace(/[\s-]/g, "") : "";
 }
 
-// ==================================
-// MENU KATALOG PAKET
-// ==================================
+async function cekOperator(nomor) {
+  const url = API_URL + "?nomor=" + encodeURIComponent(nomor);
 
-function tampilPaket(operator){
+  const response = await fetch(url);
 
-  const daftar=katalog[operator];
-
-  if(!daftar || daftar.length===0){
-    return "\n\nKatalog paket "+operator+
-    " belum tersedia.\n\nSilakan tambahkan data paket dan harga yang sudah diverifikasi.";
+  if (!response.ok) {
+    throw new Error("Server API mengalami gangguan.");
   }
 
-  let hasil="\n\nDAFTAR PAKET INTERNET:\n";
-
-  daftar.forEach((p,i)=>{
-    hasil+="\n"+(i+1)+". "+p.nama+
-    "\nKuota: "+p.kuota+
-    "\nMasa aktif: "+p.masa+
-    "\nHarga: "+p.harga+"\n";
-  });
-
-  hasil+="\nInformasi berasal dari katalog website, bukan pemeriksaan paket aktif pelanggan.";
-
-  return hasil;
+  return await response.json();
 }
 
-// ==================================
-// PROSES PESAN CHATBOT
-// ==================================
+async function proses(teks) {
+  const nomor = ambilNomor(teks);
 
-function proses(teks){
-
-  const t=teks.toLowerCase();
-
-  if(/stok|persediaan/.test(t)){
-    return "Menu cek stok voucher.\nDatabase stok belum terhubung.";
+  if (!nomor) {
+    return "Nomor tidak ditemukan atau formatnya salah.\nContoh: 083812345678";
   }
 
-  if(/vcr|voucher|serial/.test(t)){
-    return "Menu cek VCR.\nPemeriksaan serial memerlukan data resmi penerbit voucher.";
-  }
+  try {
+    tombol.disabled = true;
+    tombol.textContent = "Memeriksa...";
 
-  if(/pulsa|saldo/.test(t)){
-    return "Pemeriksaan pulsa aktual membutuhkan akses resmi operator.";
-  }
+    const hasil = await cekOperator(nomor);
 
-  const nomor=teks.match(/(?:\+?62|0)8[0-9]{8,11}/);
-
-  if(!nomor){
-    return "Silakan masukkan nomor HP yang benar.\nContoh: Paket 083812345678";
-  }
-
-  const operator=deteksiOperator(nomor[0]);
-
-  if(operator==="Belum diketahui"){
-    return "Maaf, prefix nomor belum dikenali.";
-  }
-
-  if(/paket|kuota|internet|data|operator/.test(t)){
-    let hasil="Nomor: "+nomor[0]+
-    "\nOperator terdeteksi: "+operator;
-
-    if(operator==="Telkomsel"){
-      hasil+="\nCatatan: Nomor by.U juga dapat menggunakan prefix Telkomsel. Keduanya tidak selalu bisa dibedakan dari prefix.";
+    if (!hasil.sukses) {
+      return "Nomor tidak valid. Silakan periksa kembali nomor HP.";
     }
 
-    if(/paket|kuota|internet|data/.test(t)){
-      return hasil+"\n\n"+tampilPaket(operator);
+    if (
+      hasil.operator === "Operator tidak dikenali" ||
+      hasil.operator === "Format nomor tidak valid"
+    ) {
+      return "Maaf, operator tidak dikenali atau format nomor tidak valid.";
     }
 
-    return hasil;
-  }
+    return "HASIL PENGECEKAN NOMOR\n\n" +
+      "Nomor HP: " + hasil.nomor +
+      "\nOperator: " + hasil.operator +
+      "\n\nStatus: Berhasil dideteksi.\n\n" +
+      hasil.catatan;
 
-  return "Saya bisa membantu:\n- Cek operator\n- Cari paket internet\n- Cek pulsa\n- Cek voucher\n\nContoh: Paket 083812345678";
+  } catch (error) {
+    return "Tidak dapat terhubung ke API.\nPeriksa koneksi internet atau coba lagi nanti.";
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = "Cek Nomor";
+  }
 }
 
-// ==================================
-// KIRIM PESAN
-// ==================================
-
-form.addEventListener("submit",function(e){
-
+form.addEventListener("submit", async function(e) {
   e.preventDefault();
 
-  const teks=pesan.value.trim();
+  const teks = pesan.value.trim();
 
-  if(!teks)return;
+  if (!teks) return;
 
-  tambah(teks,"user");
+  tambah(teks, "user");
+  pesan.value = "";
 
-  pesan.value="";
+  tambah("Sedang memeriksa nomor...", "bot");
 
-  setTimeout(()=>{
-    tambah(proses(teks),"bot");
-  },300);
+  const pesanBot = chat.lastElementChild;
+  const hasil = await proses(teks);
 
+  pesanBot.textContent = hasil;
+  chat.scrollTop = chat.scrollHeight;
 });
-
 </script>
 
 </body>
