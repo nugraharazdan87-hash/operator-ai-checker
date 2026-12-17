@@ -184,11 +184,12 @@ async function cekOperator(nomor) {
   return await response.json();
 }
 
+
 async function proses(teks) {
   const nomor = ambilNomor(teks);
 
   if (!nomor) {
-    return "Nomor tidak ditemukan atau formatnya salah.\nContoh: 083812345678";
+    return "Masukkan nomor HP yang benar.\nContoh: Cek paket 083812345678";
   }
 
   try {
@@ -198,29 +199,36 @@ async function proses(teks) {
     const hasil = await cekOperator(nomor);
 
     if (!hasil.sukses) {
-      return "Nomor tidak valid. Silakan periksa kembali nomor HP.";
+      return "Nomor tidak valid. Silakan periksa kembali.";
     }
 
+    const operator = hasil.operator;
+
     if (
-      hasil.operator === "Operator tidak dikenali" ||
-      hasil.operator === "Format nomor tidak valid"
+      operator === "Operator tidak dikenali" ||
+      operator === "Format nomor tidak valid"
     ) {
       return "Maaf, operator tidak dikenali atau format nomor tidak valid.";
     }
 
-    return "HASIL PENGECEKAN NOMOR\n\n" +
+    let jawaban =
+      "HASIL PENGECEKAN NOMOR\n\n" +
       "Nomor HP: " + hasil.nomor +
-      "\nOperator: " + hasil.operator +
-      "\n\nStatus: Berhasil dideteksi.\n\n" +
-      hasil.catatan;
+      "\nOperator: " + operator;
 
-  } catch (error) {
-    return "Tidak dapat terhubung ke API.\nPeriksa koneksi internet atau coba lagi nanti.";
-  } finally {
-    tombol.disabled = false;
-    tombol.textContent = "Cek Nomor";
-  }
-}
+    jawaban += "\n\nPANDUAN CEK PAKET AKTIF:\n\n";
+
+    const panduan = {
+      "Telkomsel":
+        "Buka MyTelkomsel atau coba *363# / *888# untuk melihat informasi kuota.",
+
+      "AXIS":
+        "Buka AXISNET atau coba *808# untuk melihat informasi kuota.",
+
+      "Indosat":
+        "Buka aplikasi myIM3 untuk melihat paket aktif dan sisa kuota.",
+
+      "Smartf
 
 form.addEventListener("submit", async function(e) {
   e.preventDefault();
